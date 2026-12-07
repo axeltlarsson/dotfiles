@@ -33,6 +33,8 @@ EXPENSE_TYPE = {
     "anthropic": 139095,
     "circleci": 139095,
     "github": 139095,
+    "insomnia": 139095,
+    "linear": 139095,
     "twilio": 139114,  # Hosting
     "onlydomains": 139114,
     "sentry": 139114,
@@ -48,6 +50,8 @@ COUNTRY = {
     "anthropic": "US",
     "circleci": "US",
     "github": "US",
+    "insomnia": "US",
+    "linear": "US",
     "twilio": "US",
     "sentry": "US",
     "atlassian": "AU",
