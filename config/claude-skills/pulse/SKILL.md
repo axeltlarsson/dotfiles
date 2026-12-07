@@ -39,7 +39,7 @@ Written after step 4, below the report. One block per draft: the PR link, author
 
 Drafts are proposals. **Never post one unless the user says so in this conversation**, naming the PRs or saying "all". Follow-ups, each a bare `pulse` command:
 
-- Post: `pulse reviews post <repo#N>...` or `--all`. It posts a plain comment review; add `--event approve` or `--event request-changes` only when the user asks for that outcome in so many words. The suggested verdict is not such a request. Posting removes the draft and its worktree. Report the link it prints.
+- Post: `pulse reviews post <repo#N>...` or `--all`. Post each draft with its suggested verdict: `--event approve` or `--event request-changes` when the draft suggests that, no flag for comment. `--event` applies to the whole command, so run one command per verdict and don't use `--all` on mixed verdicts. If the user names a different outcome, theirs wins. Posting removes the draft and its worktree. Report the link it prints.
 - Discard: `pulse reviews discard <repo#N>...` or `--all`.
 - Revise: `pulse reviews redo <repo#N> "<the user's guidance>"` resumes that review's session and rewrites the draft (use a 10 minute timeout); without guidance it redrafts from scratch on the current head, which is the fix for `STALE` and failed drafts. Show the new draft with `pulse reviews list <repo#N>` before posting, unless the user said to post it straight away.
 - Full text: `pulse reviews list <repo#N>` prints untruncated comments.
