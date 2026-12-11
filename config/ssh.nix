@@ -53,6 +53,14 @@
         User root
         HostKeyAlias unlock_leif
         IdentityFile ~/.ssh/leif_dropbear
+
+      HOST storagebox
+        HostName u731884.your-storagebox.de
+        User u731884
+        Port 23
+        IdentityFile ~/.ssh/storagebox
+        IdentitiesOnly yes
+        KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com
     '';
   };
 }
