@@ -29,13 +29,14 @@ DATE_WINDOW = 6  # days between a purchase and its receipt's own registration da
 # vendor substring -> expense-type id. Each type also carries a Tech & Dev-kategori
 # entry, read at runtime from expense/entry/form rather than hardcoded here.
 EXPENSE_TYPE = {
-    "openai": 139095,  # Developer Tooling
-    "anthropic": 139095,
+    "anthropic": 139095,  # Developer Tooling
     "circleci": 139095,
     "github": 139095,
     "insomnia": 139095,
     "linear": 139095,
     "twilio": 139114,  # Hosting
+    "openai": 139114,  # LeifGPT
+    "anycable": 139114,
     "onlydomains": 139114,
     "sentry": 139114,
     "docevent": 139114,
@@ -52,6 +53,7 @@ COUNTRY = {
     "github": "US",
     "insomnia": "US",
     "linear": "US",
+    "anycable": "US",
     "twilio": "US",
     "sentry": "US",
     "atlassian": "AU",
@@ -497,20 +499,34 @@ def cmd_fix(k: Kleer, args) -> int:
         f"expense/entry/expense/{n}" for n in args.expense_nr
     ]
     entries = [e for s in sources for e in k.rows(s)]
+    templates = {
+        t["id"]: {
+            d["id"]: d["entry"]["id"]
+            for d in t.get("dimensions", {}).get("dimensions", [])
+            if d.get("entry")
+        }
+        for t in k.get("expense/entry/form")
+        .get("expense-types", {})
+        .get("expense-types", [])
+    }
     todo = []
     for e in entries:
         vk = vendor_of(e.get("description", ""))
         have = e.get("dimension-entries", {}).get("dimension-entries", [])
         by_dim = {d.get("dimension", {}).get("id"): d["id"] for d in have}
-        for d in e.get("expense-type", {}).get("dimensions", {}).get("dimensions", []):
-            if d.get("entry"):
-                by_dim.setdefault(d["id"], d["entry"]["id"])
-        fixes = {}
+        type_id = e.get("expense-type", {}).get("id")
+        fixes: dict[str, object] = {}
+        if vk and type_id != EXPENSE_TYPE[vk]:
+            type_id = EXPENSE_TYPE[vk]
+            fixes["expense-type"] = {"id": type_id}
+            by_dim |= templates.get(type_id, {})
+        for dim_id, entry_id in templates.get(type_id, {}).items():
+            by_dim.setdefault(dim_id, entry_id)
         if vk and e.get("country-code") != COUNTRY[vk]:
             fixes["country-code"] = COUNTRY[vk]
         if not e.get("digital"):
             fixes["digital"] = True
-        if len(by_dim) != len(have):
+        if set(by_dim.values()) != {d["id"] for d in have}:
             fixes["dimension-entries"] = {
                 "dimension-entries": [{"id": i} for i in by_dim.values()]
             }
@@ -526,7 +542,9 @@ def cmd_fix(k: Kleer, args) -> int:
                 if f == "country-code"
                 else "digital -> true"
                 if f == "digital"
-                else "+ missing dimension"
+                else f"{e.get('description')}: expense type corrected"
+                if f == "expense-type"
+                else "dimensions corrected"
             )
             counts[label] += 1
     for label, n in sorted(counts.items(), key=lambda x: -x[1]):

@@ -17,7 +17,7 @@ Company 4483 (Arthro Therapeutics AB). Default env is prod; `--env test` exists 
 kleer status                  # what is in each queue
 kleer match                   # match kvitton to kortköp, 1:1, report only
 kleer match --apply           # file them all (this is the "spara" click, batched)
-kleer fix                     # check country / digital / dimensions
+kleer fix                     # check expense type / country / digital / dimensions
 kleer fix --apply             # repair them
 kleer audit                   # what is ACTUALLY booked, grouped by vendor
 kleer bundle --apply          # submit everything for attest
