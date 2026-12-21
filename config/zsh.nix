@@ -244,6 +244,11 @@ in
       autoload -Uz edit-command-line
       zle -N edit-command-line
       bindkey -M vicmd '^G' edit-command-line
+      # focus reports (ESC [ I / ESC [ O) arrive once a program has turned them on;
+      # read as vi keys, the ESC leaves insert mode and the O opens a new line above
+      _ignore_key() { }
+      zle -N _ignore_key
+      for m in viins vicmd; do bindkey -M $m '^[[I' _ignore_key '^[[O' _ignore_key; done
 
       # === fzf (init baked at build time; enableZshIntegration is off) ===
       if [[ $options[zle] = on ]]; then
