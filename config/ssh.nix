@@ -9,6 +9,8 @@
     extraConfig = ''
       ServerAliveInterval 15
       ServerAliveCountMax 3
+      # UseKeychain only exists in macOS's ssh
+      IgnoreUnknown UseKeychain
       # `ssh-add --apple-load-keychain` might be required after reboot
       UseKeychain yes
 
